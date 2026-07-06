@@ -1,0 +1,186 @@
+import random
+import time
+
+def type_text(text, speed=0.03):
+    """Prints the text character by character for a cinematic effect."""
+    for char in text:
+        print(char, end='', flush=True)
+        time.sleep(speed)
+    print()
+
+def generate_monster():
+    monsters = [
+        {"name": "Giant Spider", "hp": 30, "attack": 8},
+        {"name": "Skeleton Warrior", "hp": 40, "attack": 12},
+        {"name": "Cave Goblin", "hp": 25, "attack": 10}
+    ]
+    return random.choice(monsters)
+
+def combat(player_hp, player_attack, has_sword):
+    monster = generate_monster()
+    type_text(f"\n⚠️ A WILD MONSTER APPEARS: {monster['name']}!")
+    
+    if has_sword:
+        player_attack += 5
+        type_text("⚔️ Your Magic Sword glows, giving you +5 bonus attack power!")
+
+    while monster["hp"] > 0 and player_hp > 0:
+        print(f"\nYour HP: {player_hp} | {monster['name']} HP: {monster['hp']}")
+        print("1. Attack")
+        print("2. Try to flee (50% chance)")
+        choice = input("Your choice (1/2): ")
+
+        if choice == "1":
+            # Player attacks
+            damage_dealt = random.randint(player_attack - 3, player_attack + 3)
+            monster["hp"] -= damage_dealt
+            type_text(f"💥 You struck the {monster['name']} and dealt {damage_dealt} damage!")
+            
+            if monster["hp"] <= 0:
+                type_text(f"🎉 Victory! You defeated the {monster['name']}!")
+                return player_hp, True
+
+            # Monster attacks
+            monster_damage = random.randint(monster["attack"] - 2, monster["attack"] + 2)
+            player_hp -= monster_damage
+            type_text(f"🩸 The {monster['name']} counters and deals {monster_damage} damage to you!")
+
+        elif choice == "2":
+            if random.choice([True, False]):
+                type_text("🏃 You successfully escaped from the fight!")
+                return player_hp, False
+            else:
+                type_text("❌ Flee failed! The monster strikes you from behind!")
+                monster_damage = monster["attack"]
+                player_hp -= monster_damage
+                type_text(f"🩸 You took {monster_damage} damage!")
+        else:
+            print("Invalid choice! You stumbled and lost your turn.")
+            monster_damage = monster["attack"]
+            player_hp -= monster_damage
+            type_text(f"🩸 You took {monster_damage} damage!")
+
+    return player_hp, False
+
+def start_game():
+    # Player Stats
+    hp = 100
+    attack_power = 15
+    has_magic_sword = False
+    potions = 1
+    gold = 0
+
+    type_text("城堡 THE SECRET OF THE DARK CASTLE 城堡")
+    type_text("---------------------------------------------")
+    type_text("You open your eyes in a dark, cold dungeon. Your memory is foggy.")
+    type_text("To escape this place, you must move forward. There are two doors ahead.")
+    
+    # Choice 1: The Doors
+    print("\n1. Go through the heavy iron door on the right.")
+    print("2. Go through the old wooden door on the left.")
+    choice1 = input("Your choice (1/2): ")
+
+    if choice1 == "1":
+        type_text("\nThe iron door creaks open... It's an old armory!")
+        type_text("You find a glowing Magic Sword on the floor! Your attack power increased.")
+        has_magic_sword = True
+    else:
+        type_text("\nYou step through the wooden door into an ancient library.")
+        type_text("You find a dusty Health Potion sitting on a desk!")
+        potions += 1
+
+    # Scenario 2: First Combat
+    type_text("\nYou walk deeper down the corridor and hear strange noises approaching...")
+    hp, won_fight = combat(hp, attack_power, has_magic_sword)
+    
+    if hp <= 0:
+        type_text("\n💀 Alas! You perished in the dark dungeon... GAME OVER.")
+        return
+
+    # Scenario 3: The Merchant
+    type_text("\nYou search the area and find 50 Gold pieces!")
+    gold += 50
+    
+    type_text("\nWhile continuing your journey, you encounter a mysterious Merchant.")
+    print(f"Merchant: 'Greetings traveler! I sell magical health potions for 40 Gold.' (Your Gold: {gold})")
+    print("1. Buy a Potion (Restores health to full)")
+    print("2. Decline and keep walking")
+    choice2 = input("Your choice (1/2): ")
+
+    if choice2 == "1" and gold >= 40:
+        gold -= 40
+        potions += 1
+        type_text("🧪 A shiny potion has been added to your inventory!")
+    else:
+        type_text("The Merchant fades back into the shadows...")
+
+    # Potion Usage Prompt
+    if potions > 0:
+        print(f"\nYou currently have {potions} potion(s). Your current HP: {hp}")
+        use_potion = input("Would you like to use a potion now to restore full HP? (yes/no): ").lower()
+        if use_potion == "yes" or use_potion == "y":
+            hp = 100
+            potions -= 1
+            type_text("❤️ Your HP has been fully restored! (HP: 100)")
+
+    # Scenario 4: The Final Boss Room
+    type_text("\n---------------------------------------------")
+    type_text("Finally, you reach the massive main exit gates of the castle... But a giant shadow blocks the way.")
+    type_text("It's the Castle Guardian - a fierce DRAGON! You must defeat it to escape!")
+    
+    boss_hp = 80
+    boss_name = "Inferno Dragon"
+
+    while boss_hp > 0 and hp > 0:
+        print(f"\nYour HP: {hp} | {boss_name} HP: {boss_hp}")
+        print("1. Strike with all your might")
+        print("2. Play defensively (Take less damage)")
+        if potions > 0:
+            print("3. Use an emergency Health Potion (+50 HP)")
+            
+        choice3 = input("Your choice (1/2/3): ")
+
+        if choice3 == "1":
+            damage = random.randint(attack_power, attack_power + 10)
+            if has_magic_sword:
+                damage += 5
+            boss_hp -= damage
+            type_text(f"⚔️ You deal a heavy blow! {damage} damage to the Dragon!")
+            
+            if boss_hp > 0:
+                boss_damage = random.randint(12, 20)
+                hp -= boss_damage
+                type_text(f"🔥 The Dragon breathes fire! You take {boss_damage} damage!")
+
+        elif choice3 == "2":
+            damage = random.randint(5, 10)
+            boss_hp -= damage
+            type_text(f"🛡️ You take a defensive stance and carefully poke for {damage} damage.")
+            boss_damage = random.randint(5, 10)  # Reduced damage
+            hp -= boss_damage
+            type_text(f"🔥 The dragon's fire hits your shield, you take only {boss_damage} damage.")
+            
+        elif choice3 == "3" and potions > 0:
+            hp += 50
+            if hp > 100: hp = 100
+            potions -= 1
+            type_text(f"🧪 You drank the potion! Your HP is now: {hp}")
+            # Boss still attacks
+            boss_damage = random.randint(10, 15)
+            hp -= boss_damage
+            type_text(f"🔥 The Dragon takes advantage of the distraction and hits you for {boss_damage} damage!")
+        else:
+            print("Invalid action! The Dragon capitalizes on your hesitation!")
+            hp -= 15
+
+    # End of Game
+    if hp > 0:
+        type_text("\n🏆 GLORIOUS VICTORY!!!")
+        type_text("The Dragon collapses to the ground, and the massive gates swing open.")
+        type_text("The warm sunlight hits your face... You are finally free! You Won the Game! 🎉")
+    else:
+        type_text("\n💀 The Dragon's final burst of flames overpowers you... Your journey ends here.")
+        type_text("GAME OVER.")
+
+# Run the game
+start_game()
